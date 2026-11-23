@@ -1,0 +1,27 @@
+class ProductOfNumbers {
+    private final int[] prefix;
+    private int size;
+
+    public ProductOfNumbers() {
+        prefix = new int[40001];
+        prefix[0] = 1;
+        size = 1;
+    }
+
+    public void add(int num) {
+        if (num == 0) {
+            size = 1;
+            prefix[0] = 1;
+        } else {
+            prefix[size] = prefix[size - 1] * num;
+            size++;
+        }
+    }
+
+    public int getProduct(int k) {
+        final int s = size;
+        if (k >= s) return 0;
+        final int[] p = prefix;
+        return p[s - 1] / p[s - 1 - k];
+    }
+}
