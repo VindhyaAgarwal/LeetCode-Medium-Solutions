@@ -1,0 +1,52 @@
+import java.util.*;
+
+class Solution {
+    public int maximumSaleItems(int[][] items, int budget) {
+        int n = items.length;
+        int[] freq = new int[n + 1];
+        int p0 = Integer.MAX_VALUE;
+        for (int[] it : items) {
+            freq[it[0]]++;
+            if (it[1] < p0) p0 = it[1];
+        }
+
+        long threshold = 2L * p0;
+
+        int m = 0;
+        long[] order = new long[n];
+        for (int i = 0; i < n; i++) {
+            int price = items[i][1];
+            if (price <= threshold) {
+                order[m++] = ((long) price << 20) | i;
+            }
+        }
+
+        if (m > 0) Arrays.sort(order, 0, m);
+
+        int[] multCount = new int[n + 1];
+        for (int f = 1; f <= n; f++) {
+            if (freq[f] == 0) continue;
+            int cnt = 0;
+            for (int mm = f; mm <= n; mm += f) cnt += freq[mm];
+            multCount[f] = cnt;
+        }
+
+        long rem = budget;
+        long total = 0;
+        for (int k = 0; k < m; k++) {
+            long enc = order[k];
+            long price = enc >>> 20;
+            int i = (int) (enc & 0xFFFFF);
+            int free = multCount[items[i][0]] - 1;
+            long copies = rem / price;
+            if (copies > free) copies = free;
+            if (copies > 0) {
+                rem -= copies * price;
+                total += 2 * copies;
+            }
+        }
+
+        total += rem / p0;
+        return (int) total;
+    }
+}
