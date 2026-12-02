@@ -1,0 +1,47 @@
+class Solution {
+    public String smallestStringWithSwaps(String s, List<List<Integer>> pairs) {
+        int n = s.length();
+        int[] parent = new int[n];
+        for (int i = 0; i < n; i++) parent[i] = i;
+
+        for (List<Integer> p : pairs) {
+            int a = find(parent, p.get(0));
+            int b = find(parent, p.get(1));
+            if (a != b) parent[a] = b;
+        }
+
+        Map<Integer, int[]> countMap = new HashMap<>();
+        for (int i = 0; i < n; i++) {
+            int root = find(parent, i);
+            int[] cnt = countMap.get(root);
+            if (cnt == null) {
+                cnt = new int[26];
+                countMap.put(root, cnt);
+            }
+            cnt[s.charAt(i) - 'a']++;
+        }
+
+        Map<Integer, Integer> ptrMap = new HashMap<>();
+        char[] result = new char[n];
+        for (int i = 0; i < n; i++) {
+            int root = find(parent, i);
+            int[] cnt = countMap.get(root);
+            Integer ptrObj = ptrMap.get(root);
+            int ptr = ptrObj == null ? 0 : ptrObj;
+            while (cnt[ptr] == 0) ptr++;
+            result[i] = (char) ('a' + ptr);
+            cnt[ptr]--;
+            ptrMap.put(root, ptr);
+        }
+
+        return new String(result);
+    }
+
+    private int find(int[] parent, int x) {
+        while (parent[x] != x) {
+            parent[x] = parent[parent[x]];
+            x = parent[x];
+        }
+        return x;
+    }
+}
