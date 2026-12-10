@@ -1,0 +1,25 @@
+class Solution {
+    public int[] arrayChange(int[] nums, int[][] operations) {
+        int maxVal = 0;
+        for (int num : nums) {
+            if (num > maxVal) maxVal = num;
+        }
+        for (int[] op : operations) {
+            if (op[0] > maxVal) maxVal = op[0];
+            if (op[1] > maxVal) maxVal = op[1];
+        }
+
+        int[] pos = new int[maxVal + 1];
+        for (int i = 0; i < nums.length; i++) {
+            pos[nums[i]] = i;
+        }
+
+        for (int[] op : operations) {
+            int idx = pos[op[0]];
+            nums[idx] = op[1];
+            pos[op[1]] = idx;
+        }
+
+        return nums;
+    }
+}
